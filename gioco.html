@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flappy Carbonara 🍝</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #fcf9f5;
+            font-family: sans-serif;
+            text-align: center;
+            overflow: hidden;
+        }
+        #canvasGioco {
+            background-color: #70c5ce;
+            border: 4px solid #e65c00;
+            border-radius: 10px;
+            display: block;
+            margin: 20px auto;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        .btn {
+            background: #333;
+            color: white;
+            padding: 12px 25px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 18px;
+            display: inline-block;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <h1 style="color: #e65c00; margin-top: 20px;">🍝 Flappy Carbonara 🍝</h1>
+    <p style="color: #555; font-size: 18px; margin-bottom: 5px;">Premi la <strong>Barra Spaziatrice</strong> o fai <strong>Clic sul cielo</strong> per saltare ed evitare le forchette!</p>
+    <h2 id="scoreBox" style="color: #333; margin: 5px 0;">Punti: 0</h2>
+
+    <canvas id="canvasGioco" width="400" height="500"></canvas>
+
+    <div style="margin-top: 15px;">
+        <a href="testi sito.html" class="btn">← Torna al Sito Principale</a>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("canvasGioco");
+        const ctx = canvas.getContext("2d");
+
+        // CREAZIONE AUDIO LOCALE POTENZIATO (Punta al tuo file "salto.mp3")
+        let audioSalto = new Audio("salto.mp3");
+
+        let carbonaraY = 200;
+        let velocitaY = 0;
+        const gravita = 0.4;
+        const salto = -6.5;
+        let forchette = [];
+        const gapForchetta = 140;
+        const larghezzaForchetta = 50;
+        let frame = 0;
+        let punti = 0;
+        let giocoFinito = false;
+
+        document.addEventListener("keydown", function(e) {
+            if (e.code === "Space") {
+                e.preventDefault();
+                faiSaltare();
+            }
+        });
+        canvas.addEventListener("mousedown", function(e) {
+            e.preventDefault();
+            faiSaltare();
+        });
+
+        function faiSaltare() {
+            if (giocoFinito) {
+                resetGioco();
+            } else {
+                velocitaY = salto;
+                
+                // FA SUONARE IL TUO AUDIO SCARICATO CORRETTAMENTE
+                audioSalto.currentTime = 0;
+                audioSalto.play().catch(err => console.log("Audio non trovato o bloccato: ", err));
+            }
+        }
+
+        function resetGioco() {
+            carbonaraY = 200;
+            velocitaY = 0;
+            forchette = [];
+            punti = 0;
+            giocoFinito = false;
+            document.getElementById("scoreBox").innerText = "Punti: " + punti;
+            loop();
+        }
+
+        function creaForchetta() {
+            let altezzaSuperiore = Math.floor(Math.random() * (canvas.height - gapForchetta - 100)) + 50;
+            forchette.push({
+                x: canvas.width,
+                superiore: altezzaSuperiore,
+                inferiore: canvas.height - altezzaSuperiore - gapForchetta,
+                superauto: false
+            });
+        }
+
+        function loop() {
+            if (giocoFinito) return;
+
+            frame++;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            velocitaY += gravita;
+            carbonaraY += velocitaY;
+
+            ctx.font = "34px sans-serif";
+            ctx.textBaseline = "middle";
+            ctx.textAlign = "center";
+            ctx.fillText("🍝", 100, carbonaraY);
+
+            if (carbonaraY + 15 >= canvas.height || carbonaraY - 15 <= 0) {
+                fineGioco();
+            }
+
+            if (frame % 100 === 0) creaForchetta();
+
+            for (let i = forchette.length - 1; i >= 0; i--) {
+                let f = forchette[i];
+                f.x -= 2.5;
+
+                ctx.fillStyle = "#a1a1a1";
+                ctx.fillRect(f.x, 0, larghezzaForchetta, f.superiore);
+                ctx.fillStyle = "#333";
+                ctx.fillRect(f.x, f.superiore - 10, larghezzaForchetta, 10);
+
+                ctx.fillStyle = "#a1a1a1";
+                ctx.fillRect(f.x, canvas.height - f.inferiore, larghezzaForchetta, f.inferiore);
+                ctx.fillStyle = "#333";
+                ctx.fillRect(f.x, canvas.height - f.inferiore, larghezzaForchetta, 10);
+
+                if (!f.superato && f.x + larghezzaForchetta < 100) {
+                    punti++;
+                    f.superato = true;
+                    document.getElementById("scoreBox").innerText = "Punti: " + punti;
+                }
+
+                if (100 + 15 > f.x && 100 - 15 < f.x + larghezzaForchetta) {
+                    if (carbonaraY - 15 < f.superiore || carbonaraY + 15 > canvas.height - f.inferiore) {
+                        fineGioco();
+                    }
+                }
+
+                if (f.x + larghezzaForchetta < 0) forchette.splice(i, 1);
+            }
+
+            requestAnimationFrame(loop);
+        }
+
+        function fineGioco() {
+            giocoFinito = true;
+            ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "white";
+            ctx.font = "30px Arial";
+            ctx.fillText("GAME OVER 😵", canvas.width / 2, canvas.height / 2 - 20);
+            ctx.font = "20px Arial";
+            ctx.fillText("Clicca o Spazio per rigiocare", canvas.width / 2, canvas.height / 2 + 20);
+        }
+
+        resetGioco();
+    </script>
+</body>
+</html>

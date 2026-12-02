@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Sito Cucina</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #fcf9f5;
+            font-family: sans-serif;
+            text-align: center;
+            overflow-x: hidden;
+            transition: background-color 0.1s ease;
+        }
+
+        .btn-emoji {
+            font-size: 30px;
+            background: white;
+            border: 2px solid #e65c00;
+            border-radius: 50%;
+            width: 55px;
+            height: 55px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .btn-emoji:hover { transform: scale(1.15); }
+
+        /* LUCI DISCOTECA */
+        @keyframes luciDiscoteca {
+            0% { background-color: #ff0055; }
+            25% { background-color: #00ffcc; }
+            50% { background-color: #9900ff; }
+            75% { background-color: #ffff00; }
+            100% { background-color: #ff6600; }
+        }
+        .effetto-discoteca { animation: luciDiscoteca 0.15s infinite; }
+
+        /* FARI GIGANTI */
+        .faro {
+            position: fixed;
+            top: 20%;
+            font-size: 80px;
+            z-index: 9999;
+            display: none;
+            pointer-events: none;
+            border-radius: 50%;
+            padding: 20px;
+        }
+        .faro-sinistro { left: 40px; }
+        .faro-destro { right: 40px; }
+
+        @keyframes raggioLuce {
+            0% { box-shadow: 0 0 120px 60px rgba(255, 0, 128, 0.9); transform: scale(1) rotate(0deg); }
+            50% { box-shadow: 0 0 200px 100px rgba(0, 255, 255, 0.9); transform: scale(1.2) rotate(15deg); }
+            100% { box-shadow: 0 0 120px 60px rgba(255, 255, 0, 0.9); transform: scale(1) rotate(-15deg); }
+        }
+        .faro-attivo { display: block !important; animation: raggioLuce 0.2s infinite; }
+
+        /* LETTERE IN MOVIMENTO */
+        .lettera { display: inline-block; transition: transform 0.6s ease-in, opacity 0.6s; }
+        .lettera-caduta { animation: cadutaTerreno 0.6s forwards ease-in; }
+        @keyframes cadutaTerreno {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(350px) rotate(var(--r, 90deg)); }
+        }
+
+        /* SCHERMATA SCHERZO */
+        #schermoScherzo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #000000;
+            z-index: 100000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.1s ease-in;
+            color: white;
+        }
+        #schermoScherzo.attivo { opacity: 1; pointer-events: auto; }
+    </style>
+</head>
+<body>
+
+    <!-- Schermata nera dello zaino -->
+    <div id="schermoScherzo">
+        <div style="font-size: 180px; margin-bottom: 20px;">😱</div>
+        <div style="font-size: 60px; font-weight: bold; font-family: Impact, sans-serif; text-transform: uppercase; letter-spacing: 2px;">Mattia gay</div>
+    </div>
+
+    <!-- Fari laterali -->
+    <div id="faroS" class="faro faro-sinistro">🚨</div>
+    <div id="faroD" class="faro faro-destro">🚨</div>
+
+    <header style="background: white; padding: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+        <div style="font-size: 24px; font-weight: bold; color: #e65c00;">🍳 Test Sito Cucina</div>
+    </header>
+
+    <main style="padding: 50px 20px;">
+        
+        <h1 id="titoloParty" style="color: #e65c00; font-size: 40px; margin-bottom: 10px;">Cerca la Storia del Piatto</h1>
+        <p style="color: #666; font-size: 18px;">Scrivi una ricetta e premi Invio... o prova i tasti segreti! 🎒🍕</p>
+        
+        <div style="margin: 30px auto; max-width: 650px; display: flex; align-items: center; justify-content: center; gap: 12px;">
+            <button class="btn-emoji" onclick="attivaScherzo()">🎒</button>
+            <input type="text" id="inputRicetta" oninput="aggiornaLink()" placeholder="Es. pizza, carbonara..." style="flex-grow: 1; max-width: 400px; padding: 12px; border: 2px solid #e65c00; border-radius: 5px; outline: none; font-size: 16px;">
+            <a id="pulsanteCerca" href="https://wikipedia.org" style="padding: 12px 20px; background: #e65c00; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 16px;">Cerca</a>
+            <button class="btn-emoji" onclick="attivaSuperParty()">🍕</button>
+        </div>
+
+        <div style="margin-top: 70px; padding: 40px 20px; background: white; border-radius: 15px; max-width: 700px; margin-left: auto; margin-right: auto; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 6px solid #e65c00; text-align: left;">
+            <h2 style="font-size: 32px; color: #e65c00; margin-top: 0; margin-bottom: 20px;">📖 La Storia di Questo Sito</h2>
+            <p id="testoStoria" style="font-size: 18px; color: #333; line-height: 1.8;">
+                Questo progetto nasce dall'idea e dalla passione di due ragazzi, Mattia Pastorello e Ciotola, decisi a creare uno spazio web unico dedicato al mondo della cucina e dei sapori. Partito come un semplice test su Visual Studio Code, il sito è cresciuto passo dopo passo grazie alla creatività dei suoi fondatori!
+            </p>
+        </div>
+
+    </main>
+
+    <script>
+        // CORRETTO: Adesso legge esattamente "musica.mp3" come si vede nella tua scheda!
+        let audioParty = new Audio("musica.mp3");
+
+        function preparaLettere(idElemento) {
+            let el = document.getElementById(idElemento);
+            let original = el.innerText;
+            el.innerHTML = "";
+            for (let i = 0; i < original.length; i++) {
+                if (original[i] === " ") {
+                    el.innerHTML += " ";
+                } else {
+                    el.innerHTML += `<span class="lettera">${original[i]}</span>`;
+                }
+            }
+        }
+
+        preparaLettere("titoloParty");
+        preparaLettere("testoStoria");
+
+        function attivaScherzo() {
+            let schermata = document.getElementById("schermoScherzo");
+            schermata.classList.add("attivo");
+            setTimeout(function() {
+                schermata.classList.remove("attivo");
+            }, 3000);
+        }
+
+        function transformFari(status) {
+            let s = document.getElementById("faroS").classList;
+            let d = document.getElementById("faroD").classList;
+            if(status) { s.add("faro-attivo"); d.add("faro-attivo"); }
+            else { s.remove("faro-attivo"); d.remove("faro-attivo"); }
+        }
+
+        function attivaSuperParty() {
+            let sfondo = document.body;
+            let lettere = document.querySelectorAll(".lettera");
+
+            sfondo.classList.add("effetto-discoteca");
+            transformFari(true);
+
+            // Avvio dell'audio con reset per sicurezza
+            audioParty.currentTime = 0;
+            audioParty.play().catch(function(error) {
+                console.log("Riproduzione bloccata o file non trovato: ", error);
+            });
+
+            lettere.forEach(let => {
+                let rotazioneCasuale = (Math.random() * 140 - 70) + "deg";
+                let.style.setProperty('--r', rotazioneCasuale);
+                let.classList.add("lettera-caduta");
+            });
+
+            setTimeout(function() {
+                sfondo.classList.remove("effetto-discoteca");
+                transformFari(false);
+                lettere.forEach(let => {
+                    let.classList.remove("lettera-caduta");
+                });
+                audioParty.pause();
+            }, 6000);
+        }
+
+        function aggiornaLink() {
+            let testo = document.getElementById("inputRicetta").value.trim();
+            let pulsante = document.getElementById("pulsanteCerca");
+            if (testo !== "") {
+                let parola = testo.charAt(0).toUpperCase() + testo.slice(1);
+                pulsante.href = "https://wikipedia.org/wiki/" + parola;
+            } else {
+                pulsante.href = "https://wikipedia.org";
+            }
+        }
+
+        document.getElementById("inputRicetta").onkeydown = function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault(); 
+                document.getElementById("pulsanteCerca").click();
+            }
+        };
+    </script>
+
+</body>
+</html>
+        <!-- PULSANTE PER ANDARE ALLA PAGINA MATEMATICA -->
+        <div style="margin-top: 40px;">
+            <a href="matematica.html" style="background: #333; color: white; padding: 15px 30px; text-decoration: none; border-radius: 30px; font-weight: bold; font-size: 18px; display: inline-block; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border: 2px solid #e65c00; transition: transform 0.2s;">
+                📐 Scopri la Logica Matematica della Pizza!
+            </a>
+        </div>
+        <!-- PULSANTE PER ANDARE AL MINIGIOCO -->
+        <div style="margin-top: 20px; margin-bottom: 40px;">
+            <a href="gioco.html" style="background: #e65c00; color: white; padding: 15px 30px; text-decoration: none; border-radius: 30px; font-weight: bold; font-size: 18px; display: inline-block; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border: 2px solid #333; transition: transform 0.2s;">
+                🎮 GIOCA A FLAPPY CARBONARA!
+            </a>
+        </div>
